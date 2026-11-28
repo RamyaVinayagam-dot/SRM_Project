@@ -1,0 +1,33 @@
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on http://127.0.0.1:5055
+Press CTRL+C to quit
+127.0.0.1 - - [05/Apr/2026 14:07:40] "GET /login HTTP/1.1" 200 -
+127.0.0.1 - - [05/Apr/2026 14:08:17] "GET /login HTTP/1.1" 200 -
+127.0.0.1 - - [05/Apr/2026 14:08:17] "GET /static/auth.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Apr/2026 14:08:17] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [05/Apr/2026 14:08:30] "POST /login HTTP/1.1" 200 -
+127.0.0.1 - - [05/Apr/2026 14:08:30] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [05/Apr/2026 14:08:30] "GET /static/style.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Apr/2026 14:10:10] "POST /generate-paper HTTP/1.1" 200 -
+127.0.0.1 - - [05/Apr/2026 14:10:36] "POST /generate-paper HTTP/1.1" 200 -
+127.0.0.1 - - [05/Apr/2026 14:10:48] "GET /static/style.css HTTP/1.1" 304 -
+127.0.0.1 - - [05/Apr/2026 14:10:48] "GET /.well-known/appspecific/com.chrome.devtools.json HTTP/1.1" 404 -
+127.0.0.1 - - [05/Apr/2026 14:12:14] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [05/Apr/2026 14:12:14] "GET /static/style.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Apr/2026 14:12:42] "POST /generate-paper HTTP/1.1" 200 -
+127.0.0.1 - - [05/Apr/2026 14:14:03] "GET /login HTTP/1.1" 200 -
+127.0.0.1 - - [05/Apr/2026 14:14:45] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [05/Apr/2026 14:14:45] "GET /static/style.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Apr/2026 14:15:11] "POST /generate-paper HTTP/1.1" 200 -
+127.0.0.1 - - [05/Apr/2026 14:18:27] "GET /login HTTP/1.1" 200 -
+127.0.0.1 - - [05/Apr/2026 14:19:08] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [05/Apr/2026 14:19:08] "GET /static/style.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Apr/2026 14:19:26] "POST /generate-paper HTTP/1.1" 200 -
+127.0.0.1 - - [05/Apr/2026 14:21:04] "GET /login HTTP/1.1" 200 -
+127.0.0.1 - - [05/Apr/2026 14:21:22] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [05/Apr/2026 14:21:22] "GET /static/style.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Apr/2026 14:21:45] "POST /generate-paper HTTP/1.1" 200 -
+127.0.0.1 - - [05/Apr/2026 14:22:40] "GET /login HTTP/1.1" 200 -
+127.0.0.1 - - [05/Apr/2026 14:23:08] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [05/Apr/2026 14:23:08] "GET /static/style.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Apr/2026 14:23:26] "POST /generate-paper HTTP/1.1" 200 -
