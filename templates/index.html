@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Question Paper Generator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body>
+
+<!-- Top Nav -->
+<nav class="topnav">
+    <div class="topnav-inner">
+        <div class="nav-brand">
+            <div class="brand-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/>
+                    <rect x="9" y="3" width="6" height="4" rx="1"/>
+                    <line x1="9" y1="12" x2="15" y2="12"/>
+                    <line x1="9" y1="16" x2="13" y2="16"/>
+                </svg>
+            </div>
+            <span class="brand-name">QuestionCraft <span class="brand-ai">AI</span></span>
+        </div>
+        <div class="nav-right">
+            <div class="user-pill">
+                <div class="user-avatar">{{ user.firstName[0] }}{{ user.lastName[0] }}</div>
+                <span class="user-name">{{ user.firstName }} {{ user.lastName }}</span>
+            </div>
+            <a href="/logout" class="logout-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                    <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/>
+                    <polyline points="16 17 21 12 16 7"/>
+                    <line x1="21" y1="12" x2="9" y2="12"/>
+                </svg>
+                Logout
+            </a>
+        </div>
+    </div>
+</nav>
+
+<div class="app-layout">
+
+    <!-- LEFT PANEL -->
+    <aside class="input-panel">
+        <div class="panel-scroll">
+
+            <!-- ── QUICK SETUP ── -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon green">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                        </svg>
+                    </div>
+                    <h3>Quick Setup</h3>
+                </div>
+                <div class="quick-setup">
+                    <!-- Marks -->
+                    <div class="qs-row">
+                        <span class="qs-label">Max Marks</span>
+                        <div class="btn-group-pills" id="markBtns">
+                            <button class="pill-btn active" data-marks="25">25</button>
+                            <button class="pill-btn" data-marks="50">50</button>
+                            <button class="pill-btn" data-marks="75">75</button>
+                            <button class="pill-btn" data-marks="100">100</button>
+                        </div>
+                    </div>
+                    <!-- Time -->
+                    <div class="qs-row">
+                        <span class="qs-label">Duration</span>
+                        <div class="btn-group-pills" id="timeBtns">
+                            <button class="pill-btn active" data-time="1 Hour">1 Hr</button>
+                            <button class="pill-btn" data-time="2 Hours">2 Hr</button>
+                            <button class="pill-btn" data-time="3 Hours">3 Hr</button>
+                            <button class="pill-btn" data-time="custom">Custom</button>
+                        </div>
+                    </div>
+                    <!-- Section Preview -->
+                    <div class="section-preview" id="sectionPreview">
+                        <div class="sp-title">Paper Structure</div>
+                        <div class="sp-rows" id="spRows"><!-- filled by JS --></div>
+                        <div class="sp-total" id="spTotal"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── EXAM DETAILS ── -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon purple">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                            <rect x="3" y="4" width="18" height="18" rx="2"/>
+                            <line x1="16" y1="2" x2="16" y2="6"/>
+                            <line x1="8" y1="2" x2="8" y2="6"/>
+                            <line x1="3" y1="10" x2="21" y2="10"/>
+                        </svg>
+                    </div>
+                    <h3>Exam Details</h3>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group full">
+                        <label>College / Institution Name</label>
+                        <input type="text" id="collegeName" placeholder="e.g. SRM Arts and Science College" />
+                    </div>
+                    <div class="form-group full">
+                        <label>Department</label>
+                        <input type="text" id="department" placeholder="e.g. Department of Computer Science" />
+                    </div>
+                    <div class="form-group half">
+                        <label>Exam Name</label>
+                        <input type="text" id="examName" placeholder="e.g. INTERNAL EXAM - II" />
+                    </div>
+                    <div class="form-group half">
+                        <label>Exam Code</label>
+                        <input type="text" id="examCode" placeholder="e.g. 5Z5E6F" />
+                    </div>
+                    <div class="form-group full">
+                        <label>Subject Name</label>
+                        <input type="text" id="subjectName" placeholder="e.g. Blockchain Technology" />
+                    </div>
+                    <div class="form-group half">
+                        <label>Date</label>
+                        <input type="date" id="examDate" />
+                    </div>
+                    <div class="form-group half">
+                        <label>Duration</label>
+                        <input type="text" id="duration" placeholder="e.g. 1 Hour" />
+                    </div>
+                    <div class="form-group half">
+                        <label>Max Marks</label>
+                        <input type="number" id="maxMarks" value="25" min="1" max="200" />
+                    </div>
+                    <div class="form-group half">
+                        <label>Difficulty</label>
+                        <select id="difficulty">
+                            <option value="Easy">Easy</option>
+                            <option value="Medium" selected>Medium</option>
+                            <option value="Hard">Hard</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── CONTENT INPUT ── -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon blue">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                            <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+                            <polyline points="14 2 14 8 20 8"/>
+                        </svg>
+                    </div>
+                    <h3>Content Source</h3>
+                </div>
+                <div class="tab-bar">
+                    <button class="tab-btn active" data-tab="upload">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                            <rect x="3" y="3" width="18" height="18" rx="2"/>
+                            <circle cx="8.5" cy="8.5" r="1.5"/>
+                            <polyline points="21 15 16 10 5 21"/>
+                        </svg>
+                        Upload Image
+                    </button>
+                    <button class="tab-btn" data-tab="pdf">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                            <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+                            <polyline points="14 2 14 8 20 8"/>
+                            <line x1="9" y1="13" x2="15" y2="13"/>
+                            <line x1="9" y1="17" x2="15" y2="17"/>
+                        </svg>
+                        Upload PDF
+                    </button>
+                    <button class="tab-btn" data-tab="text">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                            <line x1="17" y1="10" x2="3" y2="10"/>
+                            <line x1="21" y1="6" x2="3" y2="6"/>
+                            <line x1="21" y1="14" x2="3" y2="14"/>
+                            <line x1="17" y1="18" x2="3" y2="18"/>
+                        </svg>
+                        Paste Text
+                    </button>
+                </div>
+                <div class="tab-content active" id="tab-upload">
+                    <div class="drop-zone" id="dropZone">
+                        <div class="drop-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="38" height="38">
+                                <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+                                <polyline points="17 8 12 3 7 8"/>
+                                <line x1="12" y1="3" x2="12" y2="15"/>
+                            </svg>
+                        </div>
+                        <p class="drop-title">Drop image here</p>
+                        <p class="drop-sub">or click to browse</p>
+                        <input type="file" id="imageInput" accept="image/*" hidden />
+                        <button class="browse-btn" onclick="document.getElementById('imageInput').click()">Browse File</button>
+                    </div>
+                    <div class="image-preview" id="imagePreview" style="display:none;">
+                        <img id="previewImg" src="" alt="Uploaded" />
+                        <button class="remove-img" id="removeImg">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13">
+                                <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                            </svg>
+                            Remove
+                        </button>
+                    </div>
+                </div>
+                <div class="tab-content" id="tab-pdf">
+                    <div class="drop-zone" id="pdfDropZone">
+                        <div class="drop-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="38" height="38">
+                                <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+                                <polyline points="14 2 14 8 20 8"/>
+                                <line x1="9" y1="13" x2="15" y2="13"/>
+                                <line x1="9" y1="17" x2="15" y2="17"/>
+                            </svg>
+                        </div>
+                        <p class="drop-title">Drop PDF here</p>
+                        <p class="drop-sub">or click to browse</p>
+                        <input type="file" id="pdfInput" accept="application/pdf" hidden />
+                        <button class="browse-btn" onclick="document.getElementById('pdfInput').click()">Browse File</button>
+                    </div>
+                    <div class="pdf-preview" id="pdfPreview" style="display:none;">
+                        <div class="pdf-info">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+                                <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+                                <polyline points="14 2 14 8 20 8"/>
+                            </svg>
+                            <span id="pdfFileName">file.pdf</span>
+                            <span id="pdfPageCount" class="pdf-pages"></span>
+                        </div>
+                        <div id="pdfStatus" class="pdf-status">Extracting text…</div>
+                        <button class="remove-img" id="removePdf">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13">
+                                <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                            </svg>
+                            Remove
+                        </button>
+                    </div>
+                </div>
+                <div class="tab-content" id="tab-text">
+                    <textarea id="textContent" placeholder="Paste your paragraph, notes, or chapter content here..." rows="7"></textarea>
+                    <div class="char-count"><span id="charCount">0</span> characters</div>
+                </div>
+            </div>
+
+            <!-- ── GENERATE ── -->
+            <button class="generate-btn" id="generateBtn">
+                <span class="btn-text">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17">
+                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                    </svg>
+                    Generate Question Paper
+                </span>
+                <span class="btn-loading" style="display:none;">
+                    <span class="btn-spinner"></span>
+                    Generating...
+                </span>
+            </button>
+
+            <div id="errorMsg" class="error-box" style="display:none;"></div>
+
+        </div>
+    </aside>
+
+    <!-- RIGHT PANEL: Preview -->
+    <main class="preview-panel">
+
+        <!-- Empty State -->
+        <div class="empty-state" id="emptyState">
+            <div class="empty-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="58" height="58">
+                    <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/>
+                    <rect x="9" y="3" width="6" height="4" rx="1"/>
+                    <line x1="9" y1="12" x2="15" y2="12"/>
+                    <line x1="9" y1="16" x2="13" y2="16"/>
+                </svg>
+            </div>
+            <h2>Question Paper Preview</h2>
+            <p>Select marks &amp; time, fill exam details, add content and click <strong>Generate</strong>.</p>
+            <div class="feature-pills">
+                <span class="pill">Section A — 2 Marks</span>
+                <span class="pill">Section B — 5 Marks</span>
+                <span class="pill">Section C — 10 Marks</span>
+            </div>
+        </div>
+
+        <!-- Loading State -->
+        <div class="loading-state" id="loadingState" style="display:none;">
+            <div class="loading-animation">
+                <div class="loading-ring"></div>
+                <div class="loading-ring ring2"></div>
+                <div class="loading-ring ring3"></div>
+            </div>
+            <h3>Crafting Your Question Paper...</h3>
+            <p>AI is analyzing your content and generating structured questions</p>
+            <div class="loading-steps">
+                <div class="step active" id="step1">Analyzing content</div>
+                <div class="step" id="step2">Generating questions</div>
+                <div class="step" id="step3">Formatting paper</div>
+            </div>
+        </div>
+
+        <!-- Paper Output -->
+        <div class="paper-output" id="paperOutput" style="display:none;">
+            <div class="output-toolbar">
+                <div class="toolbar-info">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15">
+                        <polyline points="20 6 9 17 4 12"/>
+                    </svg>
+                    <span id="toolbarInfoText">Question paper generated</span>
+                </div>
+                <div class="toolbar-actions">
+                    <button class="tool-btn" id="editPaperBtn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                            <path d="M12 20h9"/>
+                            <path d="M16.5 3.5a2.12 2.12 0 113 3L7 19l-4 1 1-4 12.5-12.5z"/>
+                        </svg>
+                        Edit
+                    </button>
+                    <button class="tool-btn save-btn" id="savePaperBtn" style="display:none;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                            <polyline points="20 6 9 17 4 12"/>
+                        </svg>
+                        Save
+                    </button>
+                    <button class="tool-btn cancel-btn" id="cancelEditBtn" style="display:none;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                            <line x1="18" y1="6" x2="6" y2="18"/>
+                            <line x1="6" y1="6" x2="18" y2="18"/>
+                        </svg>
+                        Cancel
+                    </button>
+                    <button class="tool-btn" id="regenerateBtn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                            <polyline points="1 4 1 10 7 10"/>
+                            <path d="M3.51 15a9 9 0 1 0 .49-3.63"/>
+                        </svg>
+                        Regenerate
+                    </button>
+                    <button class="tool-btn print-btn" id="printBtn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                            <polyline points="6 9 6 2 18 2 18 9"/>
+                            <path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/>
+                            <rect x="6" y="14" width="12" height="8"/>
+                        </svg>
+                        Print
+                    </button>
+                    <button class="tool-btn pdf-btn" id="downloadPdfBtn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                            <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+                            <polyline points="14 2 14 8 20 8"/>
+                            <line x1="12" y1="18" x2="12" y2="12"/>
+                            <polyline points="9 15 12 18 15 15"/>
+                        </svg>
+                        Download PDF
+                    </button>
+                </div>
+            </div>
+
+            <!-- Actual Exam Paper -->
+            <div class="exam-paper" id="examPaper">
+                <div class="paper-header">
+                    <div class="paper-top-row">
+                        <span class="paper-exam-name" id="outExamName">INTERNAL EXAM</span>
+                        <span class="paper-code" id="outExamCode"></span>
+                    </div>
+                    <div class="paper-college" id="outCollege">COLLEGE NAME</div>
+                    <div class="paper-department" id="outDept">DEPARTMENT OF —</div>
+                    <div class="paper-subject" id="outSubject">SUBJECT</div>
+                    <div class="paper-meta">
+                        <div class="meta-left">
+                            <span>Date : <strong id="outDate">—</strong></span>
+                            <span>Time : <strong id="outDuration">—</strong></span>
+                        </div>
+                        <div class="meta-right">Max. Marks : <strong id="outMarks">25</strong></div>
+                    </div>
+                </div>
+
+                <hr class="paper-rule"/>
+
+                <!-- Section A -->
+                <div class="paper-section" id="sectionABlock">
+                    <div class="section-title" id="sectionATitle">SECTION – A (5 x 2 = 10 Marks)</div>
+                    <div class="section-sub" id="sectionASub">Answer any FIVE Questions</div>
+                    <table class="questions-table" id="sectionATable"></table>
+                </div>
+
+                <hr class="paper-rule"/>
+
+                <!-- Section B -->
+                <div class="paper-section" id="sectionBBlock">
+                    <div class="section-title" id="sectionBTitle">SECTION – B (1 x 5 = 5 Marks)</div>
+                    <div class="section-sub" id="sectionBSub">Answer any ONE Question</div>
+                    <table class="questions-table" id="sectionBTable"></table>
+                </div>
+
+                <hr class="paper-rule"/>
+
+                <!-- Section C -->
+                <div class="paper-section" id="sectionCBlock">
+                    <div class="section-title" id="sectionCTitle">SECTION – C (1 x 10 = 10 Marks)</div>
+                    <div class="section-sub" id="sectionCSub">Answer any ONE Question</div>
+                    <table class="questions-table" id="sectionCTable"></table>
+                </div>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<script>
+// ─── PRESETS ───────────────────────────────────────────────────────────────
+const MARK_PRESETS = {
+    25:  {
+        a: { totalQ: 7,  answerQ: 5, marks: 2,  blRange: 'BL1-BL2' },
+        b: { totalQ: 2,  answerQ: 1, marks: 5,  blRange: 'BL3-BL4' },
+        c: { totalQ: 2,  answerQ: 1, marks: 10, blRange: 'BL5-BL6' }
+    },
+    50:  {
+        a: { totalQ: 12, answerQ: 10, marks: 2,  blRange: 'BL1-BL2' },
+        b: { totalQ: 3,  answerQ: 2,  marks: 5,  blRange: 'BL3-BL4' },
+        c: { totalQ: 3,  answerQ: 2,  marks: 10, blRange: 'BL5-BL6' }
+    },
+    75:  {
+        a: { totalQ: 12, answerQ: 10, marks: 2,  blRange: 'BL1-BL2' },
+        b: { totalQ: 7,  answerQ: 5,  marks: 5,  blRange: 'BL3-BL4' },
+        c: { totalQ: 4,  answerQ: 3,  marks: 10, blRange: 'BL5-BL6' }
+    },
+    100: {
+        a: { totalQ: 12, answerQ: 10, marks: 2,  blRange: 'BL1-BL2' },
+        b: { totalQ: 6,  answerQ: 4,  marks: 5,  blRange: 'BL3-BL4' },
+        c: { totalQ: 8,  answerQ: 6,  marks: 10, blRange: 'BL5-BL6' }
+    }
+};
+
+const TIME_MAP = { 25: '1 Hour', 50: '2 Hours', 75: '3 Hours', 100: '3 Hours' };
+
+let selectedMarks = 25;
+let selectedTime  = '1 Hour';
+let currentImageBase64 = null;
+let lastRequestData = null;
+let isEditMode = false;
+let paperSnapshotHTML = '';
+const PAPER_EDITABLE_SELECTORS = [
+    '#outExamName', '#outExamCode', '#outCollege', '#outDept', '#outSubject',
+    '#outDate', '#outDuration', '#outMarks',
+    '.section-title', '.section-sub', '.q-co', '.q-text'
+];
+
+// ─── SECTION PREVIEW ───────────────────────────────────────────────────────
+function toWords(n) {
+    const w = ['ZERO','ONE','TWO','THREE','FOUR','FIVE','SIX','SEVEN','EIGHT',
+                'NINE','TEN','ELEVEN','TWELVE','THIRTEEN','FOURTEEN','FIFTEEN'];
+    return n < w.length ? w[n] : n;
+}
+
+function updateSectionPreview(marks) {
+    const cfg = MARK_PRESETS[marks];
+    if (!cfg) return;
+    const rows = document.getElementById('spRows');
+    const total = document.getElementById('spTotal');
+    const sections = ['A','B','C'];
+    const colors = ['#7c3aed','#2563eb','#059669'];
+
+    rows.innerHTML = sections.map((s, i) => {
+        const sec = cfg[s.toLowerCase()];
+        const earned = sec.answerQ * sec.marks;
+        return `
+        <div class="sp-row">
+            <div class="sp-sec-badge" style="background:${colors[i]}20;color:${colors[i]}">Sec ${s}</div>
+            <div class="sp-detail">
+                <span class="sp-qs">${sec.totalQ} Qs &rarr; Answer ${sec.answerQ}</span>
+                <span class="sp-marks">${sec.answerQ} × ${sec.marks} = <strong>${earned}</strong></span>
+            </div>
+            <div class="sp-badge">${earned} marks</div>
+        </div>`;
+    }).join('');
+
+    const grandTotal = ['a','b','c'].reduce((s,k) => s + cfg[k].answerQ * cfg[k].marks, 0);
+    total.textContent = `Total = ${grandTotal} Marks`;
+}
+
+// ─── SECTION HEADERS ON PAPER ──────────────────────────────────────────────
+function updatePaperSectionHeaders(marks) {
+    const cfg = MARK_PRESETS[marks];
+    if (!cfg) return;
+
+    const label = sec => toWords(sec.answerQ);
+
+    // Section A
+    document.getElementById('sectionATitle').textContent =
+        `SECTION – A  (${cfg.a.answerQ} x ${cfg.a.marks} = ${cfg.a.answerQ*cfg.a.marks} Marks)`;
+    document.getElementById('sectionASub').textContent =
+        `Answer any ${label(cfg.a)} Questions`;
+
+    // Section B
+    document.getElementById('sectionBTitle').textContent =
+        `SECTION – B  (${cfg.b.answerQ} x ${cfg.b.marks} = ${cfg.b.answerQ*cfg.b.marks} Marks)`;
+    document.getElementById('sectionBSub').textContent =
+        cfg.b.answerQ === 1 ? 'Answer any ONE Question' : `Answer any ${label(cfg.b)} Questions`;
+
+    // Section C
+    document.getElementById('sectionCTitle').textContent =
+        `SECTION – C  (${cfg.c.answerQ} x ${cfg.c.marks} = ${cfg.c.answerQ*cfg.c.marks} Marks)`;
+    document.getElementById('sectionCSub').textContent =
+        cfg.c.answerQ === 1 ? 'Answer any ONE Question' : `Answer any ${label(cfg.c)} Questions`;
+}
+
+// ─── PILL BUTTONS ──────────────────────────────────────────────────────────
+document.querySelectorAll('#markBtns .pill-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('#markBtns .pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedMarks = parseInt(btn.dataset.marks);
+        document.getElementById('maxMarks').value = selectedMarks;
+
+        // Auto-set time if not custom
+        const autoTime = TIME_MAP[selectedMarks];
+        if (autoTime) {
+            selectedTime = autoTime;
+            document.getElementById('duration').value = autoTime;
+            // Sync time buttons
+            document.querySelectorAll('#timeBtns .pill-btn').forEach(b => {
+                b.classList.toggle('active', b.dataset.time === autoTime);
+            });
+        }
+        updateSectionPreview(selectedMarks);
+    });
+});
+
+document.querySelectorAll('#timeBtns .pill-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('#timeBtns .pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        if (btn.dataset.time !== 'custom') {
+            selectedTime = btn.dataset.time;
+            document.getElementById('duration').value = selectedTime;
+        } else {
+            document.getElementById('duration').value = '';
+            document.getElementById('duration').focus();
+        }
+    });
+});
+
+// Sync manual maxMarks input → pill buttons
+document.getElementById('maxMarks').addEventListener('input', e => {
+    const v = parseInt(e.target.value);
+    document.querySelectorAll('#markBtns .pill-btn').forEach(b => {
+        b.classList.toggle('active', parseInt(b.dataset.marks) === v);
+    });
+    if (MARK_PRESETS[v]) updateSectionPreview(v);
+    selectedMarks = v;
+});
+
+// ─── TABS ──────────────────────────────────────────────────────────────────
+document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        const tab = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + tab).classList.add('active');
+    });
+});
+
+document.getElementById('textContent').addEventListener('input', e => {
+    document.getElementById('charCount').textContent = e.target.value.length;
+});
+
+// ─── IMAGE UPLOAD ──────────────────────────────────────────────────────────
+const imageInput = document.getElementById('imageInput');
+const dropZone   = document.getElementById('dropZone');
+const imagePreview = document.getElementById('imagePreview');
+const removeImg  = document.getElementById('removeImg');
+
+imageInput.addEventListener('change', e => handleFile(e.target.files[0]));
+
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+dropZone.addEventListener('drop', e => {
+    e.preventDefault(); dropZone.classList.remove('drag-over');
+    const f = e.dataTransfer.files[0];
+    if (f && f.type.startsWith('image/')) handleFile(f);
+});
+dropZone.addEventListener('click', e => {
+    if (!e.target.classList.contains('browse-btn')) imageInput.click();
+});
+
+removeImg.addEventListener('click', () => {
+    currentImageBase64 = null;
+    imageInput.value = '';
+    imagePreview.style.display = 'none';
+    dropZone.style.display = 'flex';
+});
+
+function handleFile(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+        currentImageBase64 = e.target.result;
+        document.getElementById('previewImg').src = currentImageBase64;
+        dropZone.style.display = 'none';
+        imagePreview.style.display = 'flex';
+    };
+    reader.readAsDataURL(file);
+}
+
+// ─── PDF UPLOAD ────────────────────────────────────────────────────────────
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+let currentPdfText = null;
+const pdfInput     = document.getElementById('pdfInput');
+const pdfDropZone  = document.getElementById('pdfDropZone');
+const pdfPreview   = document.getElementById('pdfPreview');
+
+pdfInput.addEventListener('change', e => handlePdf(e.target.files[0]));
+
+pdfDropZone.addEventListener('dragover', e => { e.preventDefault(); pdfDropZone.classList.add('drag-over'); });
+pdfDropZone.addEventListener('dragleave', () => pdfDropZone.classList.remove('drag-over'));
+pdfDropZone.addEventListener('drop', e => {
+    e.preventDefault(); pdfDropZone.classList.remove('drag-over');
+    const f = e.dataTransfer.files[0];
+    if (f && f.type === 'application/pdf') handlePdf(f);
+});
+pdfDropZone.addEventListener('click', e => {
+    if (!e.target.classList.contains('browse-btn')) pdfInput.click();
+});
+
+document.getElementById('removePdf').addEventListener('click', () => {
+    currentPdfText = null;
+    pdfInput.value = '';
+    pdfPreview.style.display = 'none';
+    pdfDropZone.style.display = 'flex';
+});
+
+async function handlePdf(file) {
+    if (!file) return;
+    document.getElementById('pdfFileName').textContent = file.name;
+    document.getElementById('pdfPageCount').textContent = '';
+    document.getElementById('pdfStatus').textContent = 'Extracting text…';
+    pdfDropZone.style.display = 'none';
+    pdfPreview.style.display = 'flex';
+
+    const arrayBuffer = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+    document.getElementById('pdfPageCount').textContent = `${pdf.numPages} page${pdf.numPages > 1 ? 's' : ''}`;
+
+    let fullText = '';
+    for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const tc   = await page.getTextContent();
+        fullText  += tc.items.map(item => item.str).join(' ') + '\n';
+    }
+    currentPdfText = fullText.trim();
+    const words = currentPdfText.split(/\s+/).length;
+    document.getElementById('pdfStatus').textContent = `Ready — ${words.toLocaleString()} words extracted`;
+}
+
+// ─── STATES ────────────────────────────────────────────────────────────────
+function showState(s) {
+    document.getElementById('emptyState').style.display   = s === 'empty'   ? 'flex' : 'none';
+    document.getElementById('loadingState').style.display = s === 'loading' ? 'flex' : 'none';
+    document.getElementById('paperOutput').style.display  = s === 'paper'   ? 'block' : 'none';
+}
+
+function showError(msg) {
+    const el = document.getElementById('errorMsg');
+    el.textContent = msg;
+    el.style.display = 'block';
+    el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    setTimeout(() => el.style.display = 'none', 10000);
+}
+
+let stepTimer;
+function startLoadingSteps() {
+    ['step1','step2','step3'].forEach(id => {
+        const el = document.getElementById(id);
+        el.classList.remove('active','done');
+    });
+    document.getElementById('step1').classList.add('active');
+    let idx = 0;
+    const steps = ['step1','step2','step3'];
+    stepTimer = setInterval(() => {
+        document.getElementById(steps[idx]).classList.replace('active','done');
+        idx++;
+        if (idx < steps.length) document.getElementById(steps[idx]).classList.add('active');
+        else clearInterval(stepTimer);
+    }, 1800);
+}
+
+// ─── FILL PAPER ────────────────────────────────────────────────────────────
+function formatDate(d) {
+    if (!d) return '—';
+    const dt = new Date(d);
+    return `${String(dt.getDate()).padStart(2,'0')}-${String(dt.getMonth()+1).padStart(2,'0')}-${dt.getFullYear()}`;
+}
+
+function fillSection(tableId, items, startNum) {
+    const tbl = document.getElementById(tableId);
+    tbl.innerHTML = '';
+    items.forEach((item, i) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td class="q-co">${item.co} ${item.bl}</td>
+            <td class="q-num">${startNum + i}.</td>
+            <td class="q-text">${item.q}</td>`;
+        tbl.appendChild(tr);
+    });
+}
+
+function getPaperEditableFields() {
+    const scopedSelectors = PAPER_EDITABLE_SELECTORS.map(selector => `#examPaper ${selector}`);
+    return document.querySelectorAll(scopedSelectors.join(', '));
+}
+
+function setEditMode(editing) {
+    const examPaper = document.getElementById('examPaper');
+    const editBtn = document.getElementById('editPaperBtn');
+    const saveBtn = document.getElementById('savePaperBtn');
+    const cancelBtn = document.getElementById('cancelEditBtn');
+    const toolbarInfoText = document.getElementById('toolbarInfoText');
+
+    isEditMode = editing;
+    examPaper.classList.toggle('edit-mode', editing);
+    editBtn.style.display = editing ? 'none' : 'inline-flex';
+    saveBtn.style.display = editing ? 'inline-flex' : 'none';
+    cancelBtn.style.display = editing ? 'inline-flex' : 'none';
+    toolbarInfoText.textContent = editing ? 'Edit mode enabled' : 'Question paper generated';
+
+    getPaperEditableFields().forEach(field => {
+        if (editing) {
+            field.setAttribute('contenteditable', 'true');
+            field.classList.add('editable-field');
+        } else {
+            field.removeAttribute('contenteditable');
+            field.classList.remove('editable-field');
+        }
+    });
+}
+
+function enterEditMode() {
+    if (isEditMode) return;
+    paperSnapshotHTML = document.getElementById('examPaper').innerHTML;
+    setEditMode(true);
+}
+
+function savePaperEdits() {
+    if (!isEditMode) return;
+    setEditMode(false);
+    paperSnapshotHTML = '';
+}
+
+function cancelPaperEdits() {
+    if (!isEditMode) return;
+    document.getElementById('examPaper').innerHTML = paperSnapshotHTML;
+    setEditMode(false);
+    paperSnapshotHTML = '';
+}
+
+function resetEditState() {
+    paperSnapshotHTML = '';
+    setEditMode(false);
+}
+
+function fillPaper(meta, questions) {
+    resetEditState();
+
+    document.getElementById('outExamName').textContent  = meta.examName   || 'INTERNAL EXAM';
+    document.getElementById('outExamCode').textContent  = meta.examCode   || '';
+    document.getElementById('outCollege').textContent   = (meta.collegeName || 'COLLEGE NAME').toUpperCase();
+    document.getElementById('outDept').textContent      = (meta.department  || 'DEPARTMENT OF —').toUpperCase();
+    document.getElementById('outSubject').textContent   = (meta.subjectName || 'SUBJECT').toUpperCase();
+    document.getElementById('outDate').textContent      = formatDate(meta.examDate);
+    document.getElementById('outDuration').textContent  = meta.duration   || '—';
+    document.getElementById('outMarks').textContent     = meta.maxMarks   || '25';
+
+    updatePaperSectionHeaders(parseInt(meta.maxMarks) || selectedMarks);
+
+    const aLen = questions.section_a.length;
+    const bLen = questions.section_b.length;
+    fillSection('sectionATable', questions.section_a, 1);
+    fillSection('sectionBTable', questions.section_b, aLen + 1);
+    fillSection('sectionCTable', questions.section_c, aLen + bLen + 1);
+}
+
+// ─── GENERATE ──────────────────────────────────────────────────────────────
+const generateBtn = document.getElementById('generateBtn');
+
+async function generatePaper() {
+    document.getElementById('errorMsg').style.display = 'none';
+
+    const activeTab = document.querySelector('.tab-btn.active').dataset.tab;
+    const content   = document.getElementById('textContent').value.trim();
+    const image     = currentImageBase64;
+
+    if (activeTab === 'upload' && !image) {
+        showError('Please upload an image, or switch to "Paste Text" tab.');
+        return;
+    }
+    if (activeTab === 'pdf' && !currentPdfText) {
+        showError('Please upload a PDF file.');
+        return;
+    }
+    if (activeTab === 'text' && content.length < 50) {
+        showError('Please enter at least 50 characters of content.');
+        return;
+    }
+
+    const marks = parseInt(document.getElementById('maxMarks').value) || selectedMarks;
+    const cfg   = MARK_PRESETS[marks] || MARK_PRESETS[25];
+
+    const meta = {
+        collegeName: document.getElementById('collegeName').value.trim(),
+        department:  document.getElementById('department').value.trim(),
+        examName:    document.getElementById('examName').value.trim(),
+        examCode:    document.getElementById('examCode').value.trim(),
+        subjectName: document.getElementById('subjectName').value.trim(),
+        examDate:    document.getElementById('examDate').value,
+        duration:    document.getElementById('duration').value.trim(),
+        maxMarks:    marks,
+        subject:     document.getElementById('subjectName').value.trim() || 'General',
+        difficulty:  document.getElementById('difficulty').value
+    };
+
+    const payload = {
+        ...meta,
+        content: activeTab === 'pdf' ? currentPdfText : content,
+        image:   image || '',
+        section_config: {
+            a: cfg.a,
+            b: cfg.b,
+            c: cfg.c
+        }
+    };
+
+    lastRequestData = payload;
+    resetEditState();
+
+    generateBtn.querySelector('.btn-text').style.display   = 'none';
+    generateBtn.querySelector('.btn-loading').style.display = 'flex';
+    generateBtn.disabled = true;
+
+    showState('loading');
+    startLoadingSteps();
+
+    try {
+        const res  = await fetch('/generate-paper', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed');
+
+        clearInterval(stepTimer);
+        fillPaper(meta, data.questions);
+        showState('paper');
+        document.getElementById('paperOutput').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    } catch (err) {
+        clearInterval(stepTimer);
+        showState('empty');
+        showError(err.message);
+    } finally {
+        generateBtn.querySelector('.btn-text').style.display   = 'flex';
+        generateBtn.querySelector('.btn-loading').style.display = 'none';
+        generateBtn.disabled = false;
+    }
+}
+
+generateBtn.addEventListener('click', generatePaper);
+document.getElementById('editPaperBtn').addEventListener('click', enterEditMode);
+document.getElementById('savePaperBtn').addEventListener('click', savePaperEdits);
+document.getElementById('cancelEditBtn').addEventListener('click', cancelPaperEdits);
+document.getElementById('regenerateBtn').addEventListener('click', () => { if (lastRequestData) generatePaper(); });
+document.getElementById('printBtn').addEventListener('click', () => window.print());
+document.getElementById('downloadPdfBtn').addEventListener('click', () => {
+    const subject = document.getElementById('outSubject').textContent.trim() || 'question-paper';
+    const filename = subject.replace(/[^a-z0-9]/gi, '_').toLowerCase() + '.pdf';
+    const element = document.getElementById('examPaper');
+    const opt = {
+        margin:       [10, 10, 10, 10],
+        filename:     filename,
+        image:        { type: 'jpeg', quality: 0.98 },
+        html2canvas:  { scale: 2, useCORS: true },
+        jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    };
+    const btn = document.getElementById('downloadPdfBtn');
+    btn.disabled = true;
+    btn.innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" style="animation:spin 1s linear infinite">
+            <path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke-opacity=".3"/>
+            <path d="M21 12a9 9 0 00-9-9"/>
+        </svg>Generating…</span>`;
+    html2pdf().set(opt).from(element).save().then(() => {
+        btn.disabled = false;
+        btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+            <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="12" y1="18" x2="12" y2="12"/>
+            <polyline points="9 15 12 18 15 15"/>
+        </svg> Download PDF`;
+    });
+});
+
+// ─── INIT ──────────────────────────────────────────────────────────────────
+document.getElementById('examDate').valueAsDate = new Date();
+document.getElementById('maxMarks').value = 25;
+document.getElementById('duration').value = '1 Hour';
+updateSectionPreview(25);
+</script>
+</body>
+</html>
